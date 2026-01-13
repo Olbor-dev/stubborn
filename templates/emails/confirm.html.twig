@@ -1,0 +1,16 @@
+<h2>Bienvenue {{ app_name|default('Notre site') }}</h2>
+
+<p>
+Merci pour ton inscription.<br>
+Clique sur le lien ci-dessous pour activer ton compte :
+</p>
+
+<p>
+    <a href="{{ url('verify_email', { token: token }) }}">
+        Confirmer mon compte
+    </a>
+</p>
+
+<p>
+Si tu n’es pas à l’origine de cette demande, ignore ce message.
+</p>

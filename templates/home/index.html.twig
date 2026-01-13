@@ -1,31 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Stubborn homepage{% endblock %}
-
-{% block steelsheets %}
-    <link rel="stylesheet" href="{{ asset('styles/header.css') }}"/>
-{% endblock %}
-
-{% block header %}
-    <div class="header-left">
-        <img src="{{ asset('images/logos/Logo.png') }}" alt="Logo Stubborn" class="logo">
-        <span class="slogan">Don't compromise on your look</span>
-    </div>
-    <nav>
-        <ul>
-            {% if app.user %}
-                {# --- Nav quand l'utilisateur EST connecté --- #}
-                <li><a href="#">Dashboard</a></li>
-                <li><a href="#">Profil</a></li>
-                <li><a href="/logout">Déconnexion</a></li>
-            {% else %}
-                {# --- Nav quand l'utilisateur n'est PAS connecté --- #}
-                <li><a href="/register">S'inscrire</a></li>
-                <li><a href="/login">Se connecter</a></li>
-            {% endif %}
-        </ul>
-    </nav>
-{% endblock %}
+{% block title %}Stubborn - Homepage{% endblock %}
 
 {% block main %}
 <style>

@@ -6,14 +6,34 @@
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
-        {% block steelsheets %}{% endblock %}
+        <link rel="stylesheet" href="{{ asset('styles/header.css') }}">
+        {% block stylesheets %}{% endblock %}
         {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
     </head>
     <body>
         <header>
-            {% block header %}{% endblock %}
+            <div class="header-left">
+                <img src="{{ asset('images/logos/Logo.png') }}" alt="Logo Stubborn" class="logo">
+                <span class="slogan">Don't compromise on your look</span>
+            </div>
+            <nav>
+                <ul>
+                    {% if app.user %}
+                        {# --- Nav quand l'utilisateur EST connecté --- #}
+                        <li><a href="/">Accueil</a></li>
+                        <li><a href="#">Boutique</a></li>
+                        <li><a href="#">Panier</a></li>
+                        <li><a href="/logout">Se déconnecter</a></li>
+                    {% else %}
+                        {# --- Nav quand l'utilisateur n'est PAS connecté --- #}
+                        <li><a href="/">Accueil</a></li>
+                        <li><a href="/register">S'inscrire</a></li>
+                        <li><a href="/login">Se connecter</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
         </header>
         <main>
             {% block main %}{% endblock %}
