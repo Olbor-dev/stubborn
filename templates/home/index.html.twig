@@ -17,11 +17,11 @@
                 {# --- Nav quand l'utilisateur EST connecté --- #}
                 <li><a href="#">Dashboard</a></li>
                 <li><a href="#">Profil</a></li>
-                <li><a href="#">Déconnexion</a></li>
+                <li><a href="/logout">Déconnexion</a></li>
             {% else %}
                 {# --- Nav quand l'utilisateur n'est PAS connecté --- #}
-                <li><a href="#">S'inscrire</a></li>
-                <li><a href="#">Se connecter</a></li>
+                <li><a href="/register">S'inscrire</a></li>
+                <li><a href="/login">Se connecter</a></li>
             {% endif %}
         </ul>
     </nav>
