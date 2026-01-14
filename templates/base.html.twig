@@ -36,6 +36,14 @@
             </nav>
         </header>
         <main>
+            {% for type, messages in app.flashes %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ type }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endfor %}
+
             {% block main %}{% endblock %}
         </main>
     </body>

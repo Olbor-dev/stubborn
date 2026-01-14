@@ -2,18 +2,81 @@
 
 {% block title %}Stubborn - Register{% endblock %}
 
-{% block main %}
-    <h1>Register</h1>
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('styles/login.css') }}">
+{% endblock %}
 
-    {{ form_errors(registrationForm) }}
+{% block main %}
 
     {{ form_start(registrationForm) }}
-        {{ form_row(registrationForm.email) }}
-        {{ form_row(registrationForm.plainPassword, {
-            label: 'Password'
-        }) }}
-        {{ form_row(registrationForm.agreeTerms) }}
 
-        <button type="submit" class="btn">Register</button>
+    <div class="login-container">
+        <div class="login-box">
+            <h3>Créer un compte</h3>
+
+            {# Erreurs globales #}
+            {{ form_errors(registrationForm) }}
+
+            {# Nom #}
+            <label for="{{ registrationForm.name.vars.id }}">Nom :</label>
+            {{ form_widget(registrationForm.name, {
+                attr: {
+                    class: 'form-control',
+                    placeholder: 'Votre nom'
+                }
+            }) }}
+            {{ form_errors(registrationForm.name) }}
+
+            {# Email #}
+            <label for="{{ registrationForm.email.vars.id }}">Email :</label>
+            {{ form_widget(registrationForm.email, {
+                attr: {
+                    class: 'form-control',
+                    placeholder: 'email@exemple.com',
+                    autocomplete: 'email'
+                }
+            }) }}
+            {{ form_errors(registrationForm.email) }}
+
+            {# Mot de passe #}
+            <label for="{{ registrationForm.plainPassword.first.vars.id }}">
+                Mot de passe :
+            </label>
+            {{ form_widget(registrationForm.plainPassword.first, {
+                attr: {
+                    class: 'form-control',
+                    placeholder: '••••••••',
+                    autocomplete: 'new-password'
+                }
+            }) }}
+            {{ form_errors(registrationForm.plainPassword.first) }}
+
+            {# Confirmation mot de passe #}
+            <label for="{{ registrationForm.plainPassword.second.vars.id }}">
+                Confirmer le mot de passe :
+            </label>
+            {{ form_widget(registrationForm.plainPassword.second, {
+                attr: {
+                    class: 'form-control',
+                    placeholder: '••••••••',
+                    autocomplete: 'new-password'
+                }
+            }) }}
+            {{ form_errors(registrationForm.plainPassword.second) }}
+
+            <button class="btn btn-lg btn-primary" type="submit">
+                Créer un compte
+            </button>
+
+            <div class="login-separator"></div>
+
+            <h3>Déjà inscrit ?</h3>
+            <button class="btn btn-lg btn-primary" type="button"
+                    onclick="window.location.href='/login'">
+                Se connecter
+            </button>
+        </div>
+    </div>
+
     {{ form_end(registrationForm) }}
 {% endblock %}

@@ -42,6 +42,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column(type: 'string', length: 255)]
     private ?string $name = null;
 
+    #[ORM\Column(type: 'string', length: 255, nullable: true)]
+    private ?string $deliveryAddress = null;
+
+    public function getDeliveryAddress(): ?string
+    {
+        return $this->deliveryAddress;
+    }
+
+    public function setDeliveryAddress(?string $deliveryAddress): self
+    {
+        $this->deliveryAddress = $deliveryAddress;
+        return $this;
+    }
+
     public function getName(): ?string
     {
         return $this->name;
