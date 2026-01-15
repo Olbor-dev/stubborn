@@ -7,6 +7,7 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use App\Entity\ProductStock;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
 class Product
@@ -28,6 +29,8 @@ class Product
     #[ORM\OneToMany(mappedBy: 'product', targetEntity: ProductStock::class, cascade: ['persist', 'remove'])]
     private Collection $stocks;
 
+    public const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
+
     public function __construct()
     {
         $this->stocks = new ArrayCollection();
@@ -48,6 +51,28 @@ class Product
         return $this;
     }
 
+    public function getStocksOrdered(): Collection
+    {
+        $ordered = new ArrayCollection();
+
+        foreach (self::SIZES as $size) {
+            foreach ($this->stocks as $stock) {
+                if ($stock->getSize() === $size) {
+                    $ordered->add($stock);
+                    break;
+                }
+            }
+        }
+
+        return $ordered;
+    }
+
+    public function setStocks(Collection $stocks): self
+    {
+        $this->stocks = $stocks;
+        return $this;
+    }
+
     public function removeStock(ProductStock $stock): static
     {
         if ($this->stocks->removeElement($stock)) {
@@ -57,6 +82,29 @@ class Product
         }
 
         return $this;
+    }
+
+    public function ensureStocks(): void
+    {
+        foreach (self::SIZES as $size) {
+            $exists = false;
+
+            foreach ($this->stocks as $stock) {
+                if ($stock->getSize() === $size) {
+                    $exists = true;
+                    break;
+                }
+            }
+
+            if (!$exists) {
+                $stock = new ProductStock();
+                $stock->setSize($size);
+                $stock->setStock(0);
+                $stock->setProduct($this);
+
+                $this->stocks->add($stock);
+            }
+        }
     }
 
     public function getId(): ?int

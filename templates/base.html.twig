@@ -21,6 +21,10 @@
             <nav>
                 <ul>
                     {% if app.user %}
+                        {% if app.user.roles is defined and 'ROLE_ADMIN' in app.user.roles %}
+                            {# --- Nav quand l'utilisateur EST admin --- #}
+                            <li><a href="/admin/dashboard">Dashboard Admin</a></li>
+                        {% endif %}
                         {# --- Nav quand l'utilisateur EST connecté --- #}
                         <li><a href="/">Accueil</a></li>
                         <li><a href="#">Boutique</a></li>

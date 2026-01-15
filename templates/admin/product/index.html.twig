@@ -1,0 +1,85 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Stubborn - Gestion des produits{% endblock %}
+
+{% block main %}
+    
+    <div class="new-product-form">
+        {{ form_start(newForm) }}
+
+        {{ form_row(newForm.name) }}
+        {{ form_row(newForm.price) }}
+        {{ form_row(newForm.image) }}
+
+        <div>
+            {% for stockForm in newForm.stocks %}
+                <div style="display:flex; gap:10px">
+                    <strong>Stock {{ stockForm.vars.data.size }}</strong>
+                    {{ form_widget(stockForm.stock) }}
+                </div>
+            {% endfor %}
+        </div>
+
+        <button class="btn btn-primary">
+            Ajouter
+        </button>
+
+        {{ form_end(newForm) }}
+    </div>
+
+    <hr>
+
+    {% for product in products %}
+    <tr>
+        <td>
+            {{ form_start(forms[product.id]) }}
+
+            {{ form_row(forms[product.id].name) }}
+        </td>
+
+        <td>
+            {{ form_row(forms[product.id].price) }}
+        </td>
+
+        <td>
+            {% if product.image %}
+                <img src="{{ asset('uploads/products/' ~ product.image) }}" width="50">
+            {% endif %}
+            {{ form_row(forms[product.id].image) }}
+        </td>
+
+        <td colspan="5">
+            {% for stockForm in forms[product.id].stocks %}
+                <div style="display:flex; gap:10px">
+                    <strong>Stock {{ stockForm.vars.data.size }}</strong>
+                    {{ form_widget(stockForm.stock) }}
+                </div>
+            {% endfor %}
+        </td>
+
+        <td>
+            <button class="btn btn-sm btn-success">
+                Enregistrer
+            </button>
+
+            {{ form_end(forms[product.id]) }}
+
+            <form method="post"
+                action="{{ path('app_admin_product_delete', {id: product.id}) }}"
+                style="display:inline-block"
+                onsubmit="return confirm('Supprimer définitivement ce produit ?');">
+
+                <input type="hidden" name="_token"
+                    value="{{ csrf_token('delete' ~ product.id) }}">
+
+                <button class="btn btn-sm btn-danger">
+                    Supprimer
+                </button>
+            </form>
+
+        </td>
+    </tr>
+    <hr>
+    {% endfor %}
+{% endblock %}
+    

@@ -1,0 +1,19 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}
+    {{ product is defined ? 'Modifier un produit' : 'Ajouter un produit' }}
+{% endblock %}
+
+{% block main %}
+<h1>
+    {{ product is defined ? 'Modifier un produit' : 'Ajouter un produit' }}
+</h1>
+
+{{ form_start(form) }}
+    {{ form_widget(form) }}
+
+    <button class="btn btn-primary">
+        {{ product is defined ? 'Modifier' : 'Ajouter' }}
+    </button>
+{{ form_end(form) }}
+{% endblock %}
