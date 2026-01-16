@@ -2,84 +2,97 @@
 
 {% block title %}Stubborn - Gestion des produits{% endblock %}
 
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('styles/admin.css') }}">
+{% endblock %}
+
 {% block main %}
-    
-    <div class="new-product-form">
-        {{ form_start(newForm) }}
+    <div class="new-product-container">  
+        <div class="new-product-form form-inline">
+            {{ form_start(newForm) }}
+            {{ form_row(newForm.image) }}
+            {{ form_row(newForm.name) }}
+            {{ form_row(newForm.price) }}
 
-        {{ form_row(newForm.name) }}
-        {{ form_row(newForm.price) }}
-        {{ form_row(newForm.image) }}
-
-        <div>
-            {% for stockForm in newForm.stocks %}
-                <div style="display:flex; gap:10px">
-                    <strong>Stock {{ stockForm.vars.data.size }}</strong>
-                    {{ form_widget(stockForm.stock) }}
+            <div>
+                <div class="product-stocks-wrapper">
+                    {% for stockForm in newForm.stocks %}
+                        <div class="product-stocks">
+                            <div class="product-stocks-label">
+                                {{ form_label(stockForm.stock) }}
+                                {{ stockForm.vars.data.size }}
+                            </div>
+                            {{ form_widget(stockForm.stock) }}
+                        </div>
+                    {% endfor %}
                 </div>
-            {% endfor %}
+            </div>
+
+            <button class="btn btn-primary">
+                Ajouter
+            </button>
+
+            {{ form_end(newForm) }}
         </div>
-
-        <button class="btn btn-primary">
-            Ajouter
-        </button>
-
-        {{ form_end(newForm) }}
     </div>
 
     <hr>
 
     {% for product in products %}
-    <tr>
-        <td>
-            {{ form_start(forms[product.id]) }}
+    <div class="product-list-container">
+        <div class="product-form product-row">
+            {{ form_start(forms[product.id], {
+                attr: { id: 'product-form-' ~ product.id },
+                action: path('app_admin_product_inline_update', { id: product.id }),
+                method: 'POST'
+            }) }}
 
-            {{ form_row(forms[product.id].name) }}
-        </td>
-
-        <td>
-            {{ form_row(forms[product.id].price) }}
-        </td>
-
-        <td>
             {% if product.image %}
-                <img src="{{ asset('uploads/products/' ~ product.image) }}" width="50">
+                <img src="{{ asset('uploads/products/' ~ product.image) }}"
+                    class="product-image" >
             {% endif %}
             {{ form_row(forms[product.id].image) }}
-        </td>
-
-        <td colspan="5">
-            {% for stockForm in forms[product.id].stocks %}
-                <div style="display:flex; gap:10px">
-                    <strong>Stock {{ stockForm.vars.data.size }}</strong>
-                    {{ form_widget(stockForm.stock) }}
+            {{ form_row(forms[product.id].name) }}
+            {{ form_row(forms[product.id].price) }}
+            <div>
+                <div class="product-stocks-wrapper">
+                    {% for stockForm in forms[product.id].stocks %}
+                        <div class="product-stocks">
+                            <div class="product-stocks-label">
+                                {{ form_label(stockForm.stock) }}
+                                {{ stockForm.vars.data.size }}
+                            </div>
+                            {{ form_widget(stockForm.stock) }}
+                        </div>
+                    {% endfor %}
                 </div>
-            {% endfor %}
-        </td>
-
-        <td>
-            <button class="btn btn-sm btn-success">
+            </div>
+            {{ form_end(forms[product.id]) }}
+        </div>
+        <div class="product-actions">
+            <button 
+                type="submit"
+                class="btn btn-sm btn-success"
+                form="product-form-{{ product.id}}"
+            >
                 Enregistrer
             </button>
 
-            {{ form_end(forms[product.id]) }}
-
             <form method="post"
                 action="{{ path('app_admin_product_delete', {id: product.id}) }}"
-                style="display:inline-block"
                 onsubmit="return confirm('Supprimer définitivement ce produit ?');">
 
                 <input type="hidden" name="_token"
-                    value="{{ csrf_token('delete' ~ product.id) }}">
+                        value="{{ csrf_token('delete' ~ product.id) }}">
 
                 <button class="btn btn-sm btn-danger">
                     Supprimer
                 </button>
             </form>
-
-        </td>
-    </tr>
+        </div>
+    </div>
     <hr>
     {% endfor %}
+
 {% endblock %}
     

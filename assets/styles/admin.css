@@ -1,0 +1,109 @@
+/* Conteneur global */
+.new-product-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 10px;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid #000;
+    background-color: hotpink;
+}
+
+/* Conteneur produit de la liste */
+.product-list-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 10px;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid #000;
+    background-color: #FFFF;
+}
+
+/* Centrage */
+.new-product-form,
+.product-row {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 10px;
+}
+
+/* Formulaire horizontal */
+.new-product-form form,
+.product-row form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-end;
+}
+
+/* Chaque champ (div généré par form_row) */
+.new-product-form form > div,
+.product-row form > div {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Labels au-dessus */
+.new-product-form label,
+.product-row label {
+    font-weight: 600;
+    margin-bottom: 4px;
+}
+
+/* Inputs */
+.new-product-form input,
+.product-row input {
+    min-width: 120px;
+}
+
+/* Parent : items sur une ligne */
+.product-stocks-wrapper {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+    align-items: flex-start;
+}
+
+/* Conteneur global des stocks */
+.product-stocks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+/* Ligne du haut : label + size */
+.product-stocks-label {
+    display: flex;
+    gap: 6px;
+    font-weight: 600;
+    margin-bottom: 0px;
+}
+
+/* Input stock */
+.product-stocks input {
+    min-width: 50px;
+    width: 60px;
+    text-align: center;
+}
+
+/* Image produit */
+.product-image {
+    width: 70px;
+}
+
+/* Ligne des actions sous le produit */
+.product-actions {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 10px;
+}
+
+/* Empêche le form delete de prendre toute la largeur */
+.product-actions form {
+    display: inline;
+}

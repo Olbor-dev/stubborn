@@ -7,7 +7,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 use App\Entity\ProductStock;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Form\Extension\Core\Type\IntegerType;
 
 class ProductStockType extends AbstractType
 {
@@ -17,7 +17,13 @@ class ProductStockType extends AbstractType
             /*->add('size', ChoiceType::class, [
                 'choices' => array_combine(Product::SIZES, Product::SIZES),
             ])*/
-            ->add('stock');
+            ->add('stock', IntegerType::class, [
+                'label' => 'Stock',
+                'attr' => [
+                    'min' => 0,
+                    'step' => 1,
+                ],
+            ]);
     }
 
     public function configureOptions(OptionsResolver $resolver): void

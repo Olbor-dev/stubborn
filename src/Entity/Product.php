@@ -5,13 +5,13 @@ namespace App\Entity;
 use App\Repository\ProductRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-use App\Entity\ProductStock;
 
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
 class Product
 {
+    public const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -20,28 +20,55 @@ class Product
     #[ORM\Column(length: 255)]
     private ?string $name = null;
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
-    private ?string $price;
+    #[ORM\Column(type: 'decimal', precision: 10, scale: 2)]
+    private ?string $price = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $image = null;
 
-    #[ORM\OneToMany(mappedBy: 'product', targetEntity: ProductStock::class, cascade: ['persist', 'remove'])]
+    #[ORM\OneToMany(
+        mappedBy: 'product',
+        targetEntity: ProductStock::class,
+        cascade: ['persist', 'remove'],
+        orphanRemoval: true
+    )]
+    #[ORM\OrderBy(['position' => 'ASC'])]
     private Collection $stocks;
-
-    public const SIZES = ['XS', 'S', 'M', 'L', 'XL'];
 
     public function __construct()
     {
         $this->stocks = new ArrayCollection();
     }
 
-    public function getStocks(): Collection
+    /* =======================
+       Stocks management
+       ======================= */
+
+    public function ensureStocks(): void
     {
-        return $this->stocks;
+        foreach (self::SIZES as $position => $size) {
+            if (!$this->hasStockForSize($size)) {
+                $stock = new ProductStock();
+                $stock->setSize($size);
+                $stock->setPosition($position);
+                $stock->setStock(0);
+                $this->addStock($stock);
+            }
+        }
     }
 
-    public function addStock(ProductStock $stock): static
+    private function hasStockForSize(string $size): bool
+    {
+        foreach ($this->stocks as $stock) {
+            if ($stock->getSize() === $size) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function addStock(ProductStock $stock): self
     {
         if (!$this->stocks->contains($stock)) {
             $this->stocks->add($stock);
@@ -51,61 +78,23 @@ class Product
         return $this;
     }
 
-    public function getStocksOrdered(): Collection
-    {
-        $ordered = new ArrayCollection();
-
-        foreach (self::SIZES as $size) {
-            foreach ($this->stocks as $stock) {
-                if ($stock->getSize() === $size) {
-                    $ordered->add($stock);
-                    break;
-                }
-            }
-        }
-
-        return $ordered;
-    }
-
-    public function setStocks(Collection $stocks): self
-    {
-        $this->stocks = $stocks;
-        return $this;
-    }
-
-    public function removeStock(ProductStock $stock): static
+    public function removeStock(ProductStock $stock): self
     {
         if ($this->stocks->removeElement($stock)) {
-            if ($stock->getProduct() === $this) {
-                $stock->setProduct(null);
-            }
+            $stock->setProduct(null);
         }
 
         return $this;
     }
 
-    public function ensureStocks(): void
+    public function getStocks(): Collection
     {
-        foreach (self::SIZES as $size) {
-            $exists = false;
-
-            foreach ($this->stocks as $stock) {
-                if ($stock->getSize() === $size) {
-                    $exists = true;
-                    break;
-                }
-            }
-
-            if (!$exists) {
-                $stock = new ProductStock();
-                $stock->setSize($size);
-                $stock->setStock(0);
-                $stock->setProduct($this);
-
-                $this->stocks->add($stock);
-            }
-        }
+        return $this->stocks;
     }
+
+    /* =======================
+       Getters / setters
+       ======================= */
 
     public function getId(): ?int
     {
@@ -117,10 +106,9 @@ class Product
         return $this->name;
     }
 
-    public function setName(string $name): static
+    public function setName(string $name): self
     {
         $this->name = $name;
-
         return $this;
     }
 
@@ -129,10 +117,9 @@ class Product
         return $this->price;
     }
 
-    public function setPrice(?string $price): static
+    public function setPrice(?string $price): self
     {
         $this->price = $price;
-
         return $this;
     }
 
@@ -141,7 +128,7 @@ class Product
         return $this->image;
     }
 
-    public function setImage(?string $image): static
+    public function setImage(?string $image): self
     {
         $this->image = $image;
         return $this;

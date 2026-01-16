@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\ProductStockRepository;
+use Symfony\Component\Validator\Constraints as Assert;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: ProductStockRepository::class)]
@@ -15,52 +16,72 @@ class ProductStock
     private ?int $id = null;
 
     #[ORM\Column(length: 10)]
-    private ?string $size = null;
+    private string $size;
 
     #[ORM\Column]
-    private ?int $stock = null;
+    #[Assert\GreaterThanOrEqual(
+        value: 0,
+        message: 'Le stock ne peut pas être négatif.'
+    )]
+    private ?int $stock = 0;
+
+    #[ORM\Column]
+    private int $position;
 
     #[ORM\ManyToOne(inversedBy: 'stocks')]
     #[ORM\JoinColumn(nullable: false)]
-    private Product $product;
+    private ?Product $product = null;
 
-    public function getProduct(): ?Product
-    {
-        return $this->product;
-    }
-
-    public function setProduct(?Product $product): static
-    {
-        $this->product = $product;
-        return $this;
-    }
+    /* =======================
+       Getters / setters
+       ======================= */
 
     public function getId(): ?int
     {
         return $this->id;
     }
 
-    public function getSize(): ?string
+    public function getSize(): string
     {
         return $this->size;
     }
 
-    public function setSize(string $size): static
+    public function setSize(string $size): self
     {
         $this->size = $size;
-
         return $this;
     }
 
-    public function getStock(): ?int
+    public function getStock(): int
     {
         return $this->stock;
     }
 
-    public function setStock(int $stock): static
+    public function setStock(int $stock): self
     {
         $this->stock = $stock;
+        return $this;
+    }
 
+    public function getPosition(): int
+    {
+        return $this->position;
+    }
+
+    public function setPosition(int $position): self
+    {
+        $this->position = $position;
+        return $this;
+    }
+
+    public function getProduct(): ?Product
+    {
+        return $this->product;
+    }
+
+    public function setProduct(?Product $product): self
+    {
+        $this->product = $product;
         return $this;
     }
 }

@@ -2,65 +2,51 @@
 
 namespace App\Controller\Admin;
 
-use App\Repository\ProductRepository;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\HttpFoundation\Response;
 use App\Entity\Product;
 use App\Form\ProductType;
-use Symfony\Component\Routing\Attribute\Route;
+use App\Repository\ProductRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
 
+#[Route('/admin')]
 final class ProductController extends AbstractController
 {
-    #[Route('/admin/products', name: 'app_admin_products')]
+    #[Route('/products', name: 'app_admin_products')]
     public function index(
         ProductRepository $productRepository,
         Request $request,
-        EntityManagerInterface $em,
+        EntityManagerInterface $em
     ): Response {
-        // 🔹 Formulaire de création
+        /* ======================
+           Création nouveau produit
+           ====================== */
         $newProduct = new Product();
         $newProduct->ensureStocks();
 
-        $newForm = $this->createForm(ProductType::class, $newProduct, [
-            'action' => $this->generateUrl('app_admin_products'),
-            'method' => 'POST',
-        ]);
-
+        $newForm = $this->createForm(ProductType::class, $newProduct);
         $newForm->handleRequest($request);
 
         if ($newForm->isSubmitted() && $newForm->isValid()) {
-
-            // gestion image
-            $imageFile = $newForm->get('image')->getData();
-            if ($imageFile) {
-                $filename = uniqid().'.'.$imageFile->guessExtension();
-                $imageFile->move(
-                    $this->getParameter('products_images_directory'),
-                    $filename
-                );
-                $newProduct->setImage($filename);
-            }
+            $this->handleImageUpload($newForm, $newProduct);
 
             $em->persist($newProduct);
             $em->flush();
 
             return $this->redirectToRoute('app_admin_products');
         }
-        // 🔹 Liste des produits + formulaires inline
-        $products = $productRepository->findAll();
 
+        /* ======================
+           Liste produits + forms inline
+           ====================== */
+        $products = $productRepository->findAll();
         $forms = [];
 
         foreach ($products as $product) {
-
             $product->ensureStocks();
-
-            $product->setStocks(
-                $product->getStocksOrdered()
-            );
 
             $forms[$product->getId()] = $this->createForm(
                 ProductType::class,
@@ -81,61 +67,40 @@ final class ProductController extends AbstractController
             'newForm' => $newForm->createView(),
         ]);
     }
-    /*
-    #[Route('/admin/product/new', name: 'app_admin_product_new')]
-    public function new(Request $request, EntityManagerInterface $em): Response
-    {
-        $product = new Product();
-        $product->ensureStocks();
-        $form = $this->createForm(ProductType::class, $product);
 
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-
-            // image upload ici (si tu veux je te le détaille)
-            $em->persist($product);
-            $em->flush();
-
-            return $this->redirectToRoute('app_admin_products');
-        }
-
-        return $this->render('admin/product/form.html.twig', [
-            'form' => $form,
-        ]);
-    }
-   */
-
-    #[Route('/admin/product/{id}/edit', name: 'app_admin_product_edit')]
-    public function edit(
+    /* ======================
+       Inline update
+       ====================== */
+    #[Route('/product/{id}/inline-update', name: 'app_admin_product_inline_update', methods: ['POST'])]
+    public function inlineUpdate(
         Request $request,
         Product $product,
         EntityManagerInterface $em
     ): Response {
         $product->ensureStocks();
+
         $form = $this->createForm(ProductType::class, $product);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $this->handleImageUpload($form, $product);
             $em->flush();
-
-            return $this->redirectToRoute('app_admin_products');
         }
 
-        return $this->render('admin/product/form.html.twig', [
-            'form' => $form,
-            'product' => $product,
-        ]);
+        return $this->redirectToRoute('app_admin_products');
     }
 
-    #[Route('/admin/product/{id}/delete', name: 'app_admin_product_delete', methods: ['POST'])]
+    /* ======================
+       Suppression
+       ====================== */
+    #[Route('/product/{id}/delete', name: 'app_admin_product_delete', methods: ['POST'])]
     public function delete(
         Request $request,
         Product $product,
         EntityManagerInterface $em
     ): Response {
         if ($this->isCsrfTokenValid(
-            'delete'.$product->getId(),
+            'delete' . $product->getId(),
             $request->request->get('_token')
         )) {
             $em->remove($product);
@@ -145,38 +110,25 @@ final class ProductController extends AbstractController
         return $this->redirectToRoute('app_admin_products');
     }
 
-    // Pour formulaire en ligne dans la liste des produits
-    #[Route('/admin/product/{id}/inline-update', name: 'app_admin_product_inline_update', methods: ['POST'])]
-    public function inlineUpdate(
-        Request $request,
-        Product $product,
-        EntityManagerInterface $em
-    ): Response {
-        $form = $this->createForm(ProductType::class, $product, [
-            'csrf_protection' => true,
-        ]);
+    /* ======================
+       Upload image (factorisé)
+       ====================== */
+    private function handleImageUpload($form, Product $product): void
+    {
+        /** @var UploadedFile|null $imageFile */
+        $imageFile = $form->get('image')->getData();
 
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-
-            /** @var UploadedFile|null $imageFile */
-            $imageFile = $form->get('image')->getData();
-
-            if ($imageFile) {
-                $newFilename = uniqid().'.'.$imageFile->guessExtension();
-
-                $imageFile->move(
-                    $this->getParameter('products_images_directory'),
-                    $newFilename
-                );
-
-                $product->setImage($newFilename);
-            }
-
-            $em->flush();
+        if (!$imageFile) {
+            return;
         }
 
-        return $this->redirectToRoute('app_admin_products');
+        $filename = uniqid() . '.' . $imageFile->guessExtension();
+
+        $imageFile->move(
+            $this->getParameter('products_images_directory'),
+            $filename
+        );
+
+        $product->setImage($filename);
     }
 }
