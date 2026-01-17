@@ -75,7 +75,8 @@ final class ProductController extends AbstractController
     public function inlineUpdate(
         Request $request,
         Product $product,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        ProductRepository $productRepository
     ): Response {
         $product->ensureStocks();
 
@@ -83,6 +84,16 @@ final class ProductController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // limite 3 produits mis en avant
+            if ($product->isFeatured()) {
+                $count = $productRepository->countFeaturedExcept($product->getId());
+                if ($count >= 3) {
+                    $product->setFeatured(false);
+                    $this->addFlash('error', 'Vous ne pouvez mettre en avant que 3 produits maximum.');
+                    return $this->redirectToRoute('app_admin_products');
+                }
+            }
+
             $this->handleImageUpload($form, $product);
             $em->flush();
         }

@@ -1,109 +1,213 @@
+/* =========================
+   GLOBAL / CONTAINERS
+   ========================= */
+
 /* Conteneur global */
 .new-product-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: 10px;
-    gap: 10px;
-    padding: 10px;
-    border: 1px solid #000;
-    background-color: hotpink;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 10px;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #000;
+  background-color: hotpink;
 }
 
 /* Conteneur produit de la liste */
 .product-list-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: 10px;
-    gap: 10px;
-    padding: 10px;
-    border: 1px solid #000;
-    background-color: #FFFF;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 10px;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid #000;
+  background-color: #fff;
 }
 
 /* Centrage */
 .new-product-form,
 .product-row {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 10px;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 10px;
 }
 
-/* Formulaire horizontal */
-.new-product-form form,
+/* =========================
+   FORM "NEW PRODUCT"
+   ========================= */
+
+.new-product-form form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+/* Chaque champ (wrapper de form_row) en colonne => label au-dessus */
+.new-product-form form > div {
+  display: flex;
+  flex-direction: column;
+}
+
+/* =========================
+   INLINE PRODUCT FORM (LIST)
+   ========================= */
+
+/* Form principal en 2 colonnes : gauche (image) / droite (infos) */
 .product-row form {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    align-items: flex-end;
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  flex-wrap: nowrap;
 }
 
-/* Chaque champ (div généré par form_row) */
-.new-product-form form > div,
-.product-row form > div {
-    display: flex;
-    flex-direction: column;
+/* Colonne gauche : image + champ image */
+.product-left {
+  display: flex;
+  flex-direction: row;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
-/* Labels au-dessus */
+/* Colonne droite : ligne infos + checkbox dessous */
+.product-right {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+/* Ligne principale : Nom | Prix | Stocks... */
+.product-main-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+/* Colonnes Nom/Prix */
+.product-main-row .col {
+  display: flex;
+  flex-direction: column;
+}
+
+/* IMPORTANT : form_row() génère un wrapper <div> autour (label + input)
+   On force CE wrapper en colonne pour que label soit AU-DESSUS. */
+.product-main-row .col > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Au cas où le thème met label en inline/flex */
+.product-main-row .col label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* =========================
+   STOCKS
+   ========================= */
+
+.product-stocks-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  align-items: flex-start;
+}
+
+.product-stocks {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.product-stocks-label {
+  display: flex;
+  gap: 6px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.product-stocks input {
+  min-width: 50px;
+  width: 60px;
+  text-align: center;
+}
+
+/* =========================
+   FEATURED CHECKBOX
+   ========================= */
+
+/* ✅ Checkbox en dessous de Nom/Prix/Stocks uniquement (dans product-right) */
+.product-featured {
+  margin-top: 8px;
+  align-self: flex-start; /* reste aligné à gauche du bloc de droite */
+}
+
+/* Optionnel : rendre checkbox + label sur une seule ligne */
+.product-featured > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* =========================
+   LABELS / INPUTS (COMMUNS)
+   ========================= */
+
 .new-product-form label,
 .product-row label {
-    font-weight: 600;
-    margin-bottom: 4px;
+  font-weight: 600;
+  margin-bottom: 4px;
 }
 
-/* Inputs */
 .new-product-form input,
 .product-row input {
-    min-width: 120px;
-}
-
-/* Parent : items sur une ligne */
-.product-stocks-wrapper {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 20px;
-    align-items: flex-start;
-}
-
-/* Conteneur global des stocks */
-.product-stocks {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-/* Ligne du haut : label + size */
-.product-stocks-label {
-    display: flex;
-    gap: 6px;
-    font-weight: 600;
-    margin-bottom: 0px;
-}
-
-/* Input stock */
-.product-stocks input {
-    min-width: 50px;
-    width: 60px;
-    text-align: center;
+  min-width: 10px;
 }
 
 /* Image produit */
 .product-image {
-    width: 70px;
+  width: 70px;
+  flex: 0 0 auto;
 }
 
-/* Ligne des actions sous le produit */
+/* Champ upload (label + input file) en colonne */
+.product-image-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Force le wrapper généré par form_row(image) à être en colonne */
+.product-image-field > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* Le label au-dessus */
+.product-image-field label {
+  display: block;
+  margin-bottom: 4px;
+}
+
+/* =========================
+   ACTIONS
+   ========================= */
+
 .product-actions {
-    width: 100%;
-    display: flex;
-    justify-content: center;
-    gap: 20px;
-    margin-top: 10px;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 10px;
 }
 
-/* Empêche le form delete de prendre toute la largeur */
 .product-actions form {
-    display: inline;
+  display: inline;
 }

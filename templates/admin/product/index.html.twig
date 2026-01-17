@@ -47,28 +47,44 @@
                 method: 'POST'
             }) }}
 
-            {% if product.image %}
-                <img src="{{ asset('uploads/products/' ~ product.image) }}"
-                    class="product-image" >
-            {% endif %}
-            {{ form_row(forms[product.id].image) }}
-            {{ form_row(forms[product.id].name) }}
-            {{ form_row(forms[product.id].price) }}
-            <div>
-                <div class="product-stocks-wrapper">
-                    {% for stockForm in forms[product.id].stocks %}
-                        <div class="product-stocks">
-                            <div class="product-stocks-label">
-                                {{ form_label(stockForm.stock) }}
-                                {{ stockForm.vars.data.size }}
-                            </div>
-                            {{ form_widget(stockForm.stock) }}
-                        </div>
-                    {% endfor %}
+            <div class="product-left">
+                {% if product.image %}
+                <img src="{{ asset('uploads/products/' ~ product.image) }}" class="product-image">
+                {% endif %}
+                <div class="product-image-field">
+                    {{ form_row(forms[product.id].image) }}
                 </div>
             </div>
+
+            <div class="product-right">
+                <div class="product-main-row">
+                    <div class="col">
+                        {{ form_row(forms[product.id].name) }}
+                    </div>
+                    <div class="col">
+                        {{ form_row(forms[product.id].price) }}
+                    </div>
+                    <div class="product-stocks-wrapper">
+                        {% for stockForm in forms[product.id].stocks %}
+                            <div class="product-stocks">
+                                <div class="product-stocks-label">
+                                    {{ form_label(stockForm.stock) }}
+                                    {{ stockForm.vars.data.size }}
+                                </div>
+                            {{ form_widget(stockForm.stock) }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="product-featured">
+                {{ form_row(forms[product.id].featured) }}
+                </div>
+            </div>
+
             {{ form_end(forms[product.id]) }}
         </div>
+
         <div class="product-actions">
             <button 
                 type="submit"

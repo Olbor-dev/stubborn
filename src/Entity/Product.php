@@ -35,6 +35,21 @@ class Product
     #[ORM\OrderBy(['position' => 'ASC'])]
     private Collection $stocks;
 
+    #[ORM\Column(type: 'boolean')]
+    private bool $featured = false;
+
+    public function isFeatured(): bool
+    {
+        return $this->featured;
+    }
+    
+    public function setFeatured(bool $featured): self
+    {
+        $this->featured = $featured;
+
+        return $this;
+    }
+
     public function __construct()
     {
         $this->stocks = new ArrayCollection();
