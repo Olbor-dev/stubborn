@@ -11,6 +11,8 @@ use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\String\Slugger\SluggerInterface;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
 
 #[Route('/admin')]
 final class ProductController extends AbstractController
@@ -19,7 +21,8 @@ final class ProductController extends AbstractController
     public function index(
         ProductRepository $productRepository,
         Request $request,
-        EntityManagerInterface $em
+        EntityManagerInterface $em,
+        SluggerInterface $slugger
     ): Response {
         /* ======================
            Création nouveau produit
@@ -34,7 +37,7 @@ final class ProductController extends AbstractController
 
       
         if ($newForm->isSubmitted() && $newForm->isValid()) {
-            $this->handleImageUpload($newForm, $newProduct);
+            $this->handleImageUpload($newForm, $newProduct, $slugger);
             
             $em->persist($newProduct);
             $em->flush();
@@ -80,7 +83,8 @@ final class ProductController extends AbstractController
         Request $request,
         Product $product,
         EntityManagerInterface $em,
-        ProductRepository $productRepository
+        ProductRepository $productRepository,
+        SluggerInterface $slugger
     ): Response {
         $product->ensureStocks();
 
@@ -98,7 +102,7 @@ final class ProductController extends AbstractController
                 }
             }
 
-            $this->handleImageUpload($form, $product);
+            $this->handleImageUpload($form, $product, $slugger);
             $em->flush();
         }
 
@@ -118,6 +122,8 @@ final class ProductController extends AbstractController
             'delete' . $product->getId(),
             $request->request->get('_token')
         )) {
+            // Supprimer le fichier image sur disque
+            $this->deleteProductImageFile($product);
             $em->remove($product);
             $em->flush();
         }
@@ -128,22 +134,56 @@ final class ProductController extends AbstractController
     /* ======================
        Upload image (factorisé)
        ====================== */
-    private function handleImageUpload($form, Product $product): void
-    {
+    private function handleImageUpload(
+        $form,
+        Product $product,
+        SluggerInterface $slugger
+    ): void {
         /** @var UploadedFile|null $imageFile */
         $imageFile = $form->get('image')->getData();
+        if ($imageFile) {
+            $originalFilename = pathinfo($imageFile->getClientOriginalName(), PATHINFO_FILENAME);
+            $safeFilename = $slugger->slug($originalFilename);
+            $newFilename = $safeFilename.'-'.uniqid().'.'.$imageFile->guessExtension();
 
-        if (!$imageFile) {
+            try {
+                   $imageFile->move(
+                    $this->getParameter('kernel.project_dir').'/public/uploads/products',
+                    $newFilename
+                );
+
+                // Supprimer l'ancienne image si elle existe
+                if ($product->getImage()) {
+                    $oldImagePath = $this->getParameter('kernel.project_dir').'/public/uploads/products/'.$product->getImage();
+                    if (file_exists($oldImagePath)) {
+                        unlink($oldImagePath);
+                    }
+                }
+
+                $product->setImage($newFilename);
+            } catch (FileException $e) {
+                $this->addFlash('error', 'Erreur lors de l\'upload de l\'image.');
+            }
+        }
+    }
+
+
+    /* ======================
+       Suppression fichier image (factorisé)
+       ====================== */
+    private function deleteProductImageFile(Product $product): void
+    {
+        $filename = $product->getImage();
+        if (!$filename) {
             return;
         }
 
-        $filename = uniqid() . '.' . $imageFile->guessExtension();
+        $path = $this->getParameter('kernel.project_dir') . '/public/uploads/products/' . $filename;
 
-        $imageFile->move(
-            $this->getParameter('products_images_directory'),
-            $filename
-        );
-
-        $product->setImage($filename);
+        if (is_file($path)) {
+            @unlink($path);
+        }
     }
+
 }
+
