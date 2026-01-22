@@ -29,5 +29,25 @@ class ProductRepository extends ServiceEntityRepository
         return (int) $qb->getQuery()->getSingleScalarResult();
     }
 
+    public function findFeatured(int $limit = 3): array
+    {
+        return $this->createQueryBuilder('p')
+            ->andWhere('p.featured = :featured')
+            ->setParameter('featured', true)
+            //->orderBy('p.updatedAt', 'DESC') // ou createdAt, ou un champ "position"
+            ->setMaxResults($limit)
+            ->getQuery()
+            ->getResult();
+    }
+
+    public function findAllOrderedForAdmin(): array
+        {
+            return $this->createQueryBuilder('p')
+                ->orderBy('p.featured', 'DESC') // les "mis en avant" d'abord
+                ->addOrderBy('p.name', 'ASC')   // puis tri A->Z sur le nom
+                ->getQuery()
+                ->getResult();
+        }
+
 }
 

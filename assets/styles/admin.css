@@ -49,6 +49,7 @@
 .new-product-form form > div {
   display: flex;
   flex-direction: column;
+  gap: 4px;
 }
 
 /* =========================
@@ -60,7 +61,7 @@
   display: flex;
   gap: 20px;
   align-items: flex-start;
-  flex-wrap: nowrap;
+  flex-wrap: wrap;
 }
 
 /* Colonne gauche : image + champ image */

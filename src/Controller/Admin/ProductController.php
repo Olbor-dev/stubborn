@@ -27,22 +27,26 @@ final class ProductController extends AbstractController
         $newProduct = new Product();
         $newProduct->ensureStocks();
 
-        $newForm = $this->createForm(ProductType::class, $newProduct);
+        $newForm = $this->createForm(ProductType::class, $newProduct, [
+            'with_featured' => false,
+        ]);
         $newForm->handleRequest($request);
 
+      
         if ($newForm->isSubmitted() && $newForm->isValid()) {
             $this->handleImageUpload($newForm, $newProduct);
-
+            
             $em->persist($newProduct);
             $em->flush();
 
+            $this->addFlash('error', 'Produit ajouté avec succès.');
             return $this->redirectToRoute('app_admin_products');
         }
 
         /* ======================
            Liste produits + forms inline
            ====================== */
-        $products = $productRepository->findAll();
+        $products = $productRepository->findAllOrderedForAdmin();
         $forms = [];
 
         foreach ($products as $product) {

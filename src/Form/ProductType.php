@@ -38,10 +38,13 @@ class ProductType extends AbstractType
                 'allow_delete' => true,
                 'by_reference' => false,
             ])
-            ->add('featured', CheckboxType::class, [
+            ;
+        if ($options['with_featured']) {
+            $builder->add('featured', CheckboxType::class, [
                 'required' => false,
                 'label' => 'Mettre en avant (max 3)',
             ]);
+        }
 
     }
 
@@ -50,6 +53,7 @@ class ProductType extends AbstractType
         $resolver->setDefaults([
             // Configure your form options here
             'data_class' => Product::class,
+            'with_featured' => true,
         ]);
     }
 }
