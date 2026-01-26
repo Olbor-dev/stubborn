@@ -167,7 +167,6 @@ final class ProductController extends AbstractController
         }
     }
 
-
     /* ======================
        Suppression fichier image (factorisé)
        ====================== */

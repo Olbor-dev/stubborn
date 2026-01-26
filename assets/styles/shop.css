@@ -1,0 +1,118 @@
+.product-list{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin: 15px 10%;
+}
+
+.product-card{
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.product-image{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+}
+
+.product-image img{
+  max-width: 201px;
+  max-height: 251px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.product-info-inline{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0px 30px;
+}
+
+.product-name{
+  margin: 10px 0 6px;
+  padding-left: 10px;
+  font-size: 1.05rem;
+}
+
+.product-price{
+  font-weight: 700;
+  padding-left: 10px;
+}
+
+.button-show {
+  background-color: #0d6efd; /* bleu type Bootstrap */
+  color: #ffffff;
+  border: 1px solid #0d6efd;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.button-show:hover {
+  background-color: #0b5ed7;
+  border-color: #0b5ed7;
+}
+
+.button-show:active {
+  background-color: #0a58ca;
+  border-color: #0a58ca;
+}
+
+.button-show:disabled,
+.button-show.is-disabled {
+  background-color: #9ec5fe;
+  border-color: #9ec5fe;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.price-filters {
+  display: flex;
+  gap: 10px;
+  margin: 20px 10%;
+  flex-wrap: wrap; /* passe à la ligne si écran trop petit */
+  justify-content: center; /* centre les boutons */
+}
+
+.price-filter {
+  padding: 8px 16px;
+  border: 1px solid #212529;
+  border-radius: 8px;
+  text-decoration: none;
+  color: #212529;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  background-color: transparent;
+}
+
+.price-filter:hover {
+  background-color: #212529;
+  color: white;
+}
+
+/* équivalent btn-dark */
+.price-filter.is-active {
+  background-color: #212529;
+  color: white;
+}
+
+@media (max-width: 1150px){
+  .product-list{
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 720px){
+  .product-list{
+    grid-template-columns: 1fr;
+  }
+}

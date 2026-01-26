@@ -1,0 +1,54 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Stubborn - Boutique{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('styles/shop.css') }}">
+{% endblock %}
+
+{% block main %}
+    <div class="price-filters">
+        <a href="{{ path('app_products') }}"
+        class="price-filter {% if not currentPriceRange %}is-active{% endif %}">
+            Tous les produits
+        </a>
+
+        <a href="{{ path('app_products', {price_range: '10-29'}) }}"
+        class="price-filter {% if currentPriceRange == '10-29' %}is-active{% endif %}">
+            10€ - 29€
+        </a>
+
+        <a href="{{ path('app_products', {price_range: '29-35'}) }}"
+        class="price-filter {% if currentPriceRange == '29-35' %}is-active{% endif %}">
+            29€ - 35€
+        </a>
+
+        <a href="{{ path('app_products', {price_range: '35-50'}) }}"
+        class="price-filter {% if currentPriceRange == '35-50' %}is-active{% endif %}">
+            35€ - 50€
+        </a>
+    </div>
+    <div class="product-list">
+        {% for product in products %}
+            <article class="product-card">
+                <div class="product-image">
+                    <img src="{{ asset('uploads/products/' ~ product.image) }}" alt="{{ product.name }}">
+                </div>
+                <div class="product-info-inline">
+                    <div class="product-details">
+                        <h3 class="product-name">
+                            Nom : {{ product.name }}
+                        </h3>
+                        <div class="product-price">
+                            Prix : {{ product.price|number_format(2, ',', ' ') }} €
+                        </div>
+                    </div>
+                    <div class="button-container">
+                        <a href="{{ path('app_product', {id: product.id}) }}"
+                            class="button-show">Voir</a>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% endblock %}

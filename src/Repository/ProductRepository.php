@@ -49,5 +49,22 @@ class ProductRepository extends ServiceEntityRepository
                 ->getResult();
         }
 
+    public function findByPriceRange(? float $minPrice, ?float $maxPrice): array
+    {
+        $qb = $this->createQueryBuilder('p');
+
+        if ($minPrice !== null) {
+            $qb->andWhere('p.price >= :minPrice')
+               ->setParameter('minPrice', $minPrice);
+        }
+
+        if ($maxPrice !== null) {
+            $qb->andWhere('p.price <= :maxPrice')
+               ->setParameter('maxPrice', $maxPrice);
+        }
+
+        return $qb->getQuery()->getResult();
+    }    
+
 }
 
