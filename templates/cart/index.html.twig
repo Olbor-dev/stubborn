@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Stubborn Mon panier{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/cart.css') }}">
+{% endblock %}
+
+{% block main %}
+    <div class="cart-page">
+
+        {% if items is empty %}
+            <div class="cart-empty">
+                <p>Votre panier est vide.</p>
+                <a class="cart-link" href="{{ path('app_products') }}">← Continuer vos achats</a>
+            </div>
+        {% else %}
+            <div class="cart-list">
+                {% for item in items %}
+                    <article class="cart-item">
+                        <div class="cart-item-left">
+                            <img class="cart-item-img"
+                                 src="{{ asset('uploads/products/' ~ item.product.image) }}"
+                                 alt="{{ item.product.name }}">
+
+                            <div class="cart-item-info">
+                                <div class="cart-item-name">{{ item.product.name }}</div>
+                                <div class="cart-item-meta">
+                                    <span class="cart-pill">Taille : {{ item.size }}</span>
+                                    <span class="cart-pill">Qté : {{ item.qty }}</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="cart-item-right">
+                            <div class="cart-item-prices">
+                                {#<div class="cart-price">
+                                    {{ item.product.price|number_format(2, ',', ' ') }} €
+                                    <span class="cart-sub">/ unité</span>
+                                </div>#}
+                                <div class="cart-line-total">
+                                    {{ item.lineTotal|number_format(2, ',', ' ') }} €
+                                </div>
+                            </div>
+
+                            <form method="post" action="{{ path('app_cart_remove', {key: item.key}) }}">
+                                <button class="cart-btn cart-btn-danger" type="submit">Supprimer</button>
+                            </form>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+
+            <div class="cart-footer">
+                <div class="cart-total">
+                    <div class="cart-total-line">
+                    <span>Total :</span>
+                    <strong>{{ total|number_format(2, ',', ' ') }} €</strong>
+                    </div>
+                </div>
+
+                <div class="cart-actions">
+                    <a class="cart-btn cart-btn-primary" href="#">Finaliser la commande</a>
+                    <a class="cart-btn cart-btn-secondary" href="{{ path('app_products') }}">Continuer mes achats</a>
+
+                    {# Vider le panier désactivé pour l'instant
+                    <form method="post" action="{{ path('app_cart_clear') }}">
+                        <button class="cart-btn cart-btn-outline" type="submit">Vider le panier</button>
+                    </form>#}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

@@ -3,16 +3,14 @@
 {% block title %}Stubborn - Homepage{% endblock %}
 
 {% block stylesheets %}
+    {{ parent() }}
     <link rel="stylesheet" href="{{ asset('styles/home.css') }}">
 {% endblock %}
 
 {% block main %}
-    {% if app.user %}
-        <h2>Bienvenue back !</h2>
-    {% else %}
-        <div class="featured-row">
-            {% for product in featuredProducts %}
-                <article class="product-card">
+    <div class="featured-row">
+        {% for product in featuredProducts %}
+            <article class="product-card">
                 <div class="product-image">
                     <img src="{{ asset('uploads/products/' ~ product.image) }}" alt="{{ product.name }}">
                 </div>
@@ -20,12 +18,11 @@
                 <h3 class="product-name">Nom : {{ product.name }}</h3>
 
                 <div class="product-price">
-                Prix : {{ product.price|number_format(2, ',', ' ') }} €
+                    Prix : {{ product.price|number_format(2, ',', ' ') }} €
                 </div>
-                </article>
-            {% endfor %}
-        </div>
-    {% endif %}
+            </article>
+        {% endfor %}
+    </div>
 
     {% include 'partials/_about.html.twig' %}
 {% endblock %}

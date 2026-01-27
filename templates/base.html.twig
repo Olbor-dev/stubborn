@@ -5,14 +5,14 @@
         <title>{% block title %}Stubborn{% endblock %}</title>
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
-        <link rel="stylesheet" href="{{ asset('styles/header.css') }}">
-        {% block stylesheets %}{% endblock %}
-        {% block javascripts %}
-        {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {% block stylesheets %}
+            <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Roboto">
+            <link rel="stylesheet" href="{{ asset('styles/header.css') }}">
         {% endblock %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
     </head>
     <body>
+        {% set currentRoute = app.request.attributes.get('_route') %}
         <header>
             <div class="header-left">
                 <img src="{{ asset('images/logos/Logo.png') }}" alt="Logo Stubborn" class="logo">
@@ -23,18 +23,53 @@
                     {% if app.user %}
                         {% if app.user.roles is defined and 'ROLE_ADMIN' in app.user.roles %}
                             {# --- Nav quand l'utilisateur EST admin --- #}
-                            <li><a href="/admin/dashboard">Dashboard Admin</a></li>
+                            <li>
+                                <a href="{{ path('app_admin_dashboard') }}" data-turbo='false'
+                                class="{{ currentRoute starts with 'app_admin_' ? 'active' : '' }}">
+                                    Dashboard Admin
+                                </a>
+                            </li>
                         {% endif %}
                         {# --- Nav quand l'utilisateur EST connecté --- #}
-                        <li><a href="/">Accueil</a></li>
-                        <li><a href="/products">Boutique</a></li>
-                        <li><a href="#">Panier</a></li>
+                        <li>
+                            <a href="{{ path('app_home') }}" data-turbo='false'
+                                class="{{ currentRoute == 'app_home' ? 'active' : '' }}">
+                                Accueil
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('app_products') }}" data-turbo='false'
+                                class="{{ currentRoute == 'app_products' ? 'active' : '' }}">
+                                Boutique
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('app_cart_index') }}" data-turbo='false'
+                                class="{{ currentRoute == 'app_cart_index' ? 'active' : '' }}">
+                                Panier
+                            </a>
+                        </li>
                         <li><a href="/logout">Se déconnecter</a></li>
                     {% else %}
                         {# --- Nav quand l'utilisateur n'est PAS connecté --- #}
-                        <li><a href="/">Accueil</a></li>
-                        <li><a href="/register">S'inscrire</a></li>
-                        <li><a href="/login">Se connecter</a></li>
+                        <li>
+                            <a href="{{ path('app_home') }}" data-turbo='false'
+                                class="{{ currentRoute == 'app_home' ? 'active' : '' }}">
+                                Accueil
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ path('app_register') }}" data-turbo='false'
+                                class="{{ currentRoute == 'app_register' ? 'active' : '' }}">
+                                S'inscrire
+                            </a>
+                        </li>
+                                                <li>
+                            <a href="{{ path('app_login') }}" data-turbo='false'
+                                class="{{ currentRoute == 'app_login' ? 'active' : '' }}">
+                                Se connecter
+                            </a>
+                        </li>
                     {% endif %}
                 </ul>
             </nav>

@@ -1,0 +1,66 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ product.name }} - Stubborn{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <link rel="stylesheet" href="{{ asset('styles/shop.css') }}">
+{% endblock %}
+
+{% block main %}
+    <div class="product-show">
+        <div class="product-show-image">
+            <img src="{{ asset('uploads/products/' ~ product.image) }}" alt="{{ product.name }}">
+        </div>
+
+        <div class="product-show-info">
+            <div class="product-show-info-header">
+                <h1>{{ product.name }}</h1>
+
+                <p class="product-price">
+                    {{ product.price|number_format(2, ',', ' ') }} €
+                </p>
+            </div>
+
+            <form method="post" action="{{ path('app_cart_add', {id: product.id}) }}" class="add-to-cart">                
+
+                {# tailles en dur (simple) #}
+                <fieldset class="sizes">
+                    <legend><strong>Taille :</strong></legend>
+
+                    <div class="sizes-list">
+                        <label class="size-item">
+                            <input type="radio" name="size" value="XS" required>
+                            <span>XS</span>
+                        </label>
+
+                        <label class="size-item">
+                            <input type="radio" name="size" value="S" required>
+                            <span>S</span>
+                        </label>
+
+                        <label class="size-item">
+                            <input type="radio" name="size" value="M" required>
+                            <span>M</span>
+                        </label>
+
+                        <label class="size-item">
+                            <input type="radio" name="size" value="L" required>
+                            <span>L</span>
+                        </label>
+
+                        <label class="size-item">
+                            <input type="radio" name="size" value="XL" required>
+                            <span>XL</span>
+                        </label>
+                    </div>
+                </fieldset>
+
+                <button type="submit" class="button-show">
+                    Ajouter au panier
+                </button>
+            </form>
+
+        </div>
+    </div>
+{% endblock %}

@@ -1,14 +1,12 @@
 .featured-row{
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  /*gap: 60px;
-  margin: 10px;*/
-  gap: 10%;
-  margin: 10px 10%;
+  gap: 15px;
+  margin: 15px 10%;
 }
 
 .product-card{
-  border: 1px solid #e5e5e5;
+  border: 1px solid #000;
   border-radius: 10px;
   padding: 20px;
 }
