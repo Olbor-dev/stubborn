@@ -17,7 +17,7 @@ class CartController extends AbstractController
     {
         $cart = $session->get('cart', []);
         $items = [];
-        $total = 0;
+        $totalCents = 0;
 
         foreach ($cart as $line) {
             $product = $em->getRepository(Product::class)->find($line['productId']);
@@ -25,22 +25,49 @@ class CartController extends AbstractController
                 continue;
             }
 
-            $lineTotal = $product->getPrice() * $line['qty'];
-            $total += $lineTotal;
+        $qty = max(1, (int) $line['qty']);
+
+            $unitCents = $this->eurosDecimalToCents($product->getPrice());
+            $lineTotalCents = $unitCents * $qty;
+            $totalCents += $lineTotalCents;
 
             $items[] = [
                 'key' => $line['key'],
                 'product' => $product,
                 'size' => $line['size'],
-                'qty' => $line['qty'],
-                'lineTotal' => $lineTotal,
+                'qty' => $qty,
+
+                // pour ton twig (number_format), on lui donne un "euros"
+                'lineTotal' => $lineTotalCents / 100,
             ];
         }
 
         return $this->render('cart/index.html.twig', [
             'items' => $items,
-            'total' => $total,
+            'total' => $totalCents / 100,
         ]);
+    }
+
+    /**
+     * Convertit "19.90" ou "19,90" => 1990
+     * Sans float.
+     */
+    private function eurosDecimalToCents(?string $price): int
+    {
+        if ($price === null || $price === '') {
+            return 0;
+        }
+
+        $normalized = str_replace(',', '.', $price);
+
+        if (!str_contains($normalized, '.')) {
+            return ((int) $normalized) * 100;
+        }
+
+        [$euros, $dec] = explode('.', $normalized, 2);
+        $dec = substr(str_pad($dec, 2, '0'), 0, 2);
+
+        return ((int) $euros) * 100 + (int) $dec;
     }
 
     #[Route('/cart/add/{id}', name: 'app_cart_add', methods: ['POST'])]

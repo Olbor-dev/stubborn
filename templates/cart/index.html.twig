@@ -61,7 +61,9 @@
                 </div>
 
                 <div class="cart-actions">
-                    <a class="cart-btn cart-btn-primary" href="#">Finaliser la commande</a>
+                    <form method="post" action="{{ path('app_checkout_start') }}">
+                        <button class="cart-btn cart-btn-primary" type="submit">Finaliser la commande</button>
+                    </form>
                     <a class="cart-btn cart-btn-secondary" href="{{ path('app_products') }}">Continuer mes achats</a>
 
                     {# Vider le panier désactivé pour l'instant
