@@ -44,7 +44,7 @@ class RegistrationController extends AbstractController
 
             // Envoi mail
             $email = (new TemplatedEmail())
-                ->from('no-reply@tonsite.fr')
+              ->from('no-reply@tonsite.fr')
                 ->to($user->getEmail())
                 ->subject('Confirme ton compte')
                 ->htmlTemplate('emails/confirm.html.twig')

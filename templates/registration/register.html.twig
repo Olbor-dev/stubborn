@@ -3,6 +3,7 @@
 {% block title %}Stubborn - Register{% endblock %}
 
 {% block stylesheets %}
+    {{ parent() }}
     <link rel="stylesheet" href="{{ asset('styles/login.css') }}">
 {% endblock %}
 
@@ -28,7 +29,7 @@
             {{ form_errors(registrationForm.name) }}
 
             {# Email #}
-            <label for="{{ registrationForm.email.vars.id }}">Email :</label>
+            <label for="{{ registrationForm.email.vars.id }}">Email (Nom d'utilisateur):</label>
             {{ form_widget(registrationForm.email, {
                 attr: {
                     class: 'form-control',

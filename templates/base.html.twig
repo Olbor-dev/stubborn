@@ -24,7 +24,7 @@
                         {% if app.user.roles is defined and 'ROLE_ADMIN' in app.user.roles %}
                             {# --- Nav quand l'utilisateur EST admin --- #}
                             <li>
-                                <a href="{{ path('app_admin_dashboard') }}" data-turbo='false'
+                                <a href="{{ path('app_admin_products') }}" data-turbo='false'
                                 class="{{ currentRoute starts with 'app_admin_' ? 'active' : '' }}">
                                     Dashboard Admin
                                 </a>

@@ -2,9 +2,9 @@
 .login-container {
     display: flex;
     justify-content: center;
-    align-items: center;
-    height: 100vh;
+    align-items: top;
     background: #f2f2f2;
+    padding: 5%
 }
 
 /* Box de connexion */
@@ -94,4 +94,11 @@
     background-color: #d1e7dd;
     color: #0f5132;
     border: 1px solid #badbcc;
+}
+
+.about-section{
+  margin: 50px 10%;
+  text-align: center;
+  font-size: 1.1rem;
+  line-height: 1.6rem;
 }
